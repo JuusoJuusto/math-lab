@@ -12,7 +12,7 @@ MathLab speaks Finnish and English. Every screen is a real page of the static si
 | `/fi/solve/two-step/` | The equation solver |
 | `/fi/practice/`, `/fi/practice/?mode=time` | Practice hub, optionally with a mode's setup open |
 | `/fi/practice/exam/?topic=both&n=20&seed=5` | A practice session |
-| `/fi/test/` | The practice test (Koe): choose chapters, then start. It starts a session on `/fi/practice/test/?topic=brackets,fractions&n=20&seed=5`, where `topic` may list several topics separated by commas |
+| `/fi/test/` | Exam practice (Koeharjoittelu): choose a practice test or an exam, the chapters, the number of tasks and, for an exam, the time. A practice test starts a session on `/fi/practice/test/?topic=brackets,fractions&n=20&seed=5` (`topic` may list several topics separated by commas); an exam on `/fi/practice/koe/?topic=brackets,fractions&n=12&seed=5&min=40` |
 | `/fi/progress/` | Progress |
 
 The static export builds one HTML file for every screen in both languages (`staticSegments()` in `lib/routes.ts` lists them, currently 72 files). That means:

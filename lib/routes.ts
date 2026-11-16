@@ -22,7 +22,7 @@ export type Route =
   | { readonly name: "solver"; readonly level: string }
   /** The practice hub. A mode can be pre-selected, which shows its setup. */
   | { readonly name: "practice"; readonly mode?: ModeId }
-  | { readonly name: "session"; readonly mode: ModeId; readonly topic: string; readonly count: number; readonly seed: number }
+  | { readonly name: "session"; readonly mode: ModeId; readonly topic: string; readonly count: number; readonly seed: number; readonly minutes?: number }
   | { readonly name: "test" }
   | { readonly name: "progress" };
 
@@ -58,12 +58,15 @@ export function parseAddress(address: string): Route {
         return chosen ? { name: "practice", mode: chosen.id } : { name: "practice" };
       }
       const topic = params.get("topic") ?? "all";
+      // An exam can have a time limit, in minutes. Without one (or with a nonsense one) there is none.
+      const minutes = mode.examConditions ? clampInt(params.get("min"), 0, 0, 240) : 0;
       return {
         name: "session",
         mode: mode.id,
         topic: topic === "all" || isTopicList(topic) ? topic : "all",
         count: clampInt(params.get("n"), mode.defaultCount, 1, 50),
         seed: clampInt(params.get("seed"), 1, 1, 2147483646),
+        ...(minutes > 0 ? { minutes } : {}),
       };
     }
     case "test":
@@ -94,7 +97,7 @@ export function toAddress(route: Route): string {
     case "practice":
       return route.mode ? `practice?mode=${route.mode}` : "practice";
     case "session":
-      return `practice/${route.mode}?topic=${route.topic}&n=${route.count}&seed=${route.seed}`;
+      return `practice/${route.mode}?topic=${route.topic}&n=${route.count}&seed=${route.seed}${route.minutes ? `&min=${route.minutes}` : ""}`;
     case "test":
       return "test";
     case "progress":
@@ -157,8 +160,10 @@ export function sectionOf(route: Route): "home" | "learn" | "practice" | "test" 
     case "solver":
       return "learn";
     case "practice":
-    case "session":
       return "practice";
+    case "session":
+      // A practice test and an exam are started from the exam page, so that is where they belong in the navigation.
+      return route.mode === "test" || route.mode === "koe" ? "test" : "practice";
     case "test":
       return "test";
     case "progress":

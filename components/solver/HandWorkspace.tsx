@@ -41,6 +41,8 @@ interface Line {
   readonly operation: Operation | null;
   /** The step the learner named beside the line, such as `|| − 5`, if any. */
   readonly note: Operation | null;
+  /** A true line that does several steps at once. It is right; it just shows less of the working. */
+  readonly several?: boolean;
   /** A line that was given, not written by the learner. */
   readonly given?: boolean;
 }
@@ -132,7 +134,8 @@ export function HandWorkspace({ source, equation, continueLabel, plan: planned, 
       }
     }
 
-    if (verdict.kind === "same" || verdict.kind === "skips" || verdict.kind === "wrong") {
+    // A true line that does several steps is right, and is accepted. Only the task that asks for exactly one step refuses it.
+    if (verdict.kind === "same" || (verdict.kind === "skips" && variant === "write") || verdict.kind === "wrong") {
       const text = words[verdict.kind];
       setNotice({ tone: verdict.kind === "wrong" ? "error" : "warning", title: text.title, body: [text.body] });
       if (verdict.kind === "wrong") setMistakes((n) => n + 1);
@@ -146,16 +149,21 @@ export function HandWorkspace({ source, equation, continueLabel, plan: planned, 
       equation: verdict.equation,
       operation: verdict.kind === "ok" ? verdict.operation : null,
       note: readNote(typed),
+      several: verdict.kind === "skips",
     };
     setLines([...lines, line]);
     setValue("");
     setHintLevel(0);
-    const praise = verdict.kind === "ok" ? words.ok(describeOperation(verdict.operation, lang)) : words.tidy;
+    const praise = verdict.kind === "ok" ? words.ok(describeOperation(verdict.operation, lang)) : verdict.kind === "skips" ? words.several : words.tidy;
     const end = terminalState(verdict.equation);
     setNotice(
       end !== null && end !== "solved"
         ? terminalNotice(end, verdict.equation, lang)
-        : { tone: "success", title: t.solver.hand.stepLabel(lines.length + 1, praise), body: end === "solved" ? [needsWorkingOut(typed) ? words.countNumber : words.done] : [] },
+        : {
+            tone: "success",
+            title: t.solver.hand.stepLabel(lines.length + 1, praise),
+            body: end === "solved" ? [needsWorkingOut(typed) ? words.countNumber : words.done] : verdict.kind === "skips" ? [words.severalBody] : [],
+          },
     );
   }
 
@@ -230,7 +238,9 @@ export function HandWorkspace({ source, equation, continueLabel, plan: planned, 
                         ? words.givenLabel(index + 1, describeOperation(line.operation, lang))
                         : line.operation
                           ? words.stepLabel(index + 1, describeOperation(line.operation, lang))
-                          : words.tidyLabel}
+                          : line.several
+                            ? words.severalLabel(index + 1)
+                            : words.tidyLabel}
                     </span>
                     <p className="history-notebook">
                       <span>{line.text.replace(/-/g, "−")}</span>

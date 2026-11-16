@@ -5,6 +5,7 @@ import {
   Divide,
   Flame,
   Footprints,
+  FileCheck,
   GraduationCap,
   ClipboardCheck,
   Infinity,
@@ -56,6 +57,7 @@ const MODE_ICONS: Record<ModeId, LucideIcon> = {
   time: Timer,
   exam: GraduationCap,
   test: ClipboardCheck,
+  koe: FileCheck,
   mistakes: RotateCcw,
 };
 

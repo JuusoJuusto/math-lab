@@ -120,6 +120,8 @@ export function PracticeHub({ modeId }: { modeId?: ModeId }) {
   const mode = modeId ? getMode(modeId) : undefined;
   const progress = useProgress();
   const queued = progress.missed.length;
+  // The exam is started from its own page; this is where to choose a way to practise.
+  const ways = MODES.filter((item) => !item.examConditions);
 
   return (
     <div className="panel">
@@ -131,12 +133,12 @@ export function PracticeHub({ modeId }: { modeId?: ModeId }) {
       {mode && <Setup key={mode.id} mode={mode} />}
 
       <div className="grid-4">
-        {MODES.map((item) => (
+        {ways.map((item) => (
           <ModeCard key={item.id} mode={item} selected={item.id === modeId} caption={item.id === "mistakes" ? t.practice.waiting(queued) : caption(item, t)} />
         ))}
       </div>
       <p className="hub-note">
-        {t.practice.hubNote(topics.length, MODES.length)}
+        {t.practice.hubNote(topics.length, ways.length)}
       </p>
     </div>
   );

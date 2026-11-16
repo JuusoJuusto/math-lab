@@ -25,6 +25,7 @@ This roadmap describes the intended evolution of MathLab. Checked items are pres
 - [x] Learn in nine chapters in the order of the textbook, each with its lessons and a marked next lesson
 - [x] Solving by hand: every line typed and checked, with no buttons, on four in five exercises of every round, in three varied formats
 - [x] A practice test (Koe): choose chapters, mixed tasks from easy to hard, whole equations by hand, results per chapter
+- [x] An exam with real conditions: no feedback until hand-in, points per task and for the working of a solution, an optional time limit, a grade and a review
 - [x] A short-quiz popup when a lesson is solved without help
 - [x] The worksheet: finished steps stack above the current equation
 - [x] Negative numbers in every level, and much harder mixed equations in the challenge level

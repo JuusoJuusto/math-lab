@@ -26,11 +26,13 @@ const build = (mode: ModeId, topic = "all", count?: number, seed = 1, missed?: T
 
 describe("practice modes", () => {
   it("offers a wide variety of ways to practise", () => {
-    expect(MODES.map((mode) => mode.id)).toEqual(["daily", "quiz", "solve", "truefalse", "step", "mistake", "equation", "time", "exam", "test", "mistakes"]);
+    expect(MODES.map((mode) => mode.id)).toEqual(["daily", "quiz", "solve", "truefalse", "step", "mistake", "equation", "time", "exam", "test", "koe", "mistakes"]);
     const kinds = new Set(MODES.flatMap((mode) => mode.kinds));
     expect(kinds.size).toBe(8);
-    // Only the practice test asks for whole equations written line by line.
-    expect(MODES.filter((mode) => mode.kinds.includes("hand")).map((mode) => mode.id)).toEqual(["test"]);
+    // Only the practice test and the exam ask for whole equations written line by line.
+    expect(MODES.filter((mode) => mode.kinds.includes("hand")).map((mode) => mode.id)).toEqual(["test", "koe"]);
+    // The exam is the only mode that is sat under exam conditions, and it has its own entry on the exam page, not in the hub.
+    expect(MODES.filter((mode) => mode.examConditions).map((mode) => mode.id)).toEqual(["koe"]);
   });
 
   it("only lists topics a mode can really produce tasks for", () => {

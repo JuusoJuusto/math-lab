@@ -10,7 +10,7 @@
  *   ok          follows from the line above in one step
  *   tidy        the same equation, written more simply
  *   same        nothing new: the line above again
- *   skips       a true line, but more than one step away: write the steps one at a time
+ *   skips       a true line, but more than one step away: it is right, only several steps in one line
  *   wrong       a different equation: it has a different solution
  *   unreadable  cannot be read as an equation
  *
@@ -33,7 +33,7 @@ export type LineVerdict =
   | { readonly kind: "ok"; readonly equation: Equation; readonly operation: Operation }
   | { readonly kind: "tidy"; readonly equation: Equation }
   | { readonly kind: "same" }
-  | { readonly kind: "skips" }
+  | { readonly kind: "skips"; readonly equation: Equation }
   | { readonly kind: "wrong" }
   | { readonly kind: "unreadable"; readonly problem: WrittenProblem };
 
@@ -91,7 +91,7 @@ export function judgeLine(above: Equation, typed: string, aboveIsSimple: boolean
     if (equalsEquation(after, line) || equalsEquation(mirror(after), line)) return { kind: "ok", equation: line, operation: step };
   }
 
-  return sameSolution(solveEquation(above), solveEquation(line)) ? { kind: "skips" } : { kind: "wrong" };
+  return sameSolution(solveEquation(above), solveEquation(line)) ? { kind: "skips", equation: line } : { kind: "wrong" };
 }
 
 /** True when an equation is written the way the engine writes it, so there is nothing left to tidy. */

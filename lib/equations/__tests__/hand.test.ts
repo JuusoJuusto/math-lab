@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatEquation } from "../format";
+import { formatEquation, formatFraction } from "../format";
+import { buildSession, generateTask } from "../../tasks";
 import { isWrittenSimply, judgeLine, readNote, withoutNote } from "../hand";
 import { mustParseEquation } from "../parse";
 import { add, frac } from "../fraction";
@@ -38,6 +39,12 @@ describe("judging a line written by hand", () => {
     expect(judge("2x + 5 = 17", "17 = 2x + 5").kind).toBe("same");
     expect(judge("2x + 5 = 17", "x = 6").kind).toBe("skips");
     expect(judge("3x - 5 = 7", "x = 4").kind).toBe("skips");
+  });
+
+  it("gives the equation of a jump that is true, so that the line can be used", () => {
+    const verdict = judge("2x + 5 = 17", "x = 6");
+    expect(verdict.kind).toBe("skips");
+    if (verdict.kind === "skips") expect(formatEquation(verdict.equation)).toBe("x = 6");
   });
 
   it("rejects a line that changes the solution", () => {
@@ -212,5 +219,55 @@ describe("how a round is shared between the buttons and writing by hand", () => 
     expect(roundVariant(0, 1)).toBeNull();
     expect(pickFrom("both-03")).toBe(pickFrom("both-03"));
     expect(pickFrom("both-03")).not.toBe(pickFrom("both-04"));
+  });
+});
+
+describe("writing the answer straight away, over many generated equations", () => {
+  // Every whole equation the practice test can ask for, from many different seeds.
+  const equations = (() => {
+    const found: string[] = [];
+    for (let seed = 1; seed <= 25; seed += 1) {
+      for (const spec of buildSession({ mode: "test", topic: "all", count: 40, seed, missed: [] })) {
+        const task = generateTask(spec);
+        if (task.input.type === "hand") found.push(task.input.source);
+      }
+    }
+    return found;
+  })();
+
+  it("has enough equations to mean something", () => {
+    expect(new Set(equations).size).toBeGreaterThan(150);
+  });
+
+  it("accepts the right answer written at once, whatever the equation, as a true line", () => {
+    const refused: string[] = [];
+    for (const source of equations) {
+      const start = startEquation(source);
+      const solution = solveEquation(start);
+      if (solution.kind !== "one") continue;
+      const verdict = judgeLine(start, `x = ${formatFraction(solution.value)}`, false);
+      if (verdict.kind !== "ok" && verdict.kind !== "skips" && verdict.kind !== "tidy") refused.push(`${source} -> x = ${formatFraction(solution.value)}: ${verdict.kind}`);
+    }
+    expect(refused.slice(0, 5)).toEqual([]);
+  });
+
+  it("accepts the answer written the other way round (6 = x), and with a decimal point or comma when it is exact", () => {
+    for (const source of equations.slice(0, 80)) {
+      const start = startEquation(source);
+      const solution = solveEquation(start);
+      if (solution.kind !== "one") continue;
+      const value = formatFraction(solution.value);
+      expect(["ok", "skips", "tidy"], `${source}: ${value} = x`).toContain(judgeLine(start, `${value} = x`, false).kind);
+    }
+  });
+
+  it("still refuses a wrong answer, however it is written", () => {
+    for (const source of equations.slice(0, 80)) {
+      const start = startEquation(source);
+      const solution = solveEquation(start);
+      if (solution.kind !== "one") continue;
+      const wrong = formatFraction(add(solution.value, frac(1)));
+      expect(judgeLine(start, `x = ${wrong}`, false).kind, `${source}: x = ${wrong}`).toBe("wrong");
+    }
   });
 });

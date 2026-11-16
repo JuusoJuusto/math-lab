@@ -16,7 +16,7 @@ MathLab is a client-interactive Next.js application exported as a static site. T
 - `components/ui/` shared pieces: module and mode cards, the maths line renderer, the Lucide icon map.
 - `content/` the topic catalogue (`topics.ts`) and the fixed quiz questions (`questions.ts`), separate from presentation.
 - `lib/equations/` the equation engine: exact arithmetic, parsing, validated operations, solving, the tutor, the session state machine and the level catalogue.
-- `lib/tasks/` the practice task generators, grading and session builder. See [practice](PRACTICE.md).
+- `lib/tasks/` the practice task generators, grading, session builder, and the scoring of an exam (`exam.ts`). See [practice](PRACTICE.md).
 - `lib/routes.ts`, `lib/progress.ts` and `hooks/` addresses, saved progress and the hooks that connect them to the browser.
 - `public/` static assets. `docs/` documentation.
 

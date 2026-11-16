@@ -54,6 +54,26 @@ describe("routes", () => {
     expect(parseHash("#/practice/quiz?n=0")).toMatchObject({ count: 1 });
   });
 
+  it("keeps an exam's time limit, and only an exam's", () => {
+    const exam: Route = { name: "session", mode: "koe", topic: "two-step,both", count: 12, seed: 5, minutes: 40 };
+    expect(toPath(exam, "en")).toBe("/en/practice/koe/?topic=two-step,both&n=12&seed=5&min=40");
+    expect(parseLocation(toPath(exam, "fi"))).toEqual({ lang: "fi", route: exam });
+    expect(parseHash(toHash(exam))).toEqual(exam);
+    // Without a limit, nothing is added, and a nonsense limit is no limit.
+    expect(toPath({ ...exam, minutes: undefined }, "en")).toBe("/en/practice/koe/?topic=two-step,both&n=12&seed=5");
+    expect(parseHash("#/practice/koe?min=abc")).not.toHaveProperty("minutes");
+    expect(parseHash("#/practice/koe?min=0")).not.toHaveProperty("minutes");
+    expect(parseHash("#/practice/koe?min=9999")).toMatchObject({ minutes: 240 });
+    // A practice session has no clock, whatever the address says.
+    expect(parseHash("#/practice/quiz?min=30")).not.toHaveProperty("minutes");
+  });
+
+  it("keeps a practice test and an exam under the exam page in the navigation", () => {
+    expect(sectionOf({ name: "session", mode: "koe", topic: "all", count: 12, seed: 3 })).toBe("test");
+    expect(sectionOf({ name: "session", mode: "test", topic: "all", count: 20, seed: 3 })).toBe("test");
+    expect(sectionOf({ name: "session", mode: "quiz", topic: "all", count: 10, seed: 3 })).toBe("practice");
+  });
+
   it("accepts addresses without the leading slash", () => {
     expect(parseHash("#progress")).toEqual({ name: "progress" });
   });

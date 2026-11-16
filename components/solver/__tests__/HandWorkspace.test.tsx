@@ -51,18 +51,68 @@ describe("solving by hand", () => {
     expect((field() as HTMLInputElement).value).toBe("");
   });
 
-  it("does not accept a line that is not a step: same, a jump, or a different equation", async () => {
+  it("does not accept a line that is not right: the same line again, or a different equation", async () => {
     const { user } = setup("2x + 5 = 17");
 
     await write(user, "2x + 5 = 17");
     expect(screen.getByText("That is the same line")).toBeTruthy();
 
-    await write(user, "x = 6");
-    expect(screen.getByText("You skipped a step")).toBeTruthy();
-
     await write(user, "2x = 22");
     expect(screen.getByText("That is not equal to the line above")).toBeTruthy();
     expect(sheet()).toBeNull();
+  });
+
+  describe("a line that is true but does several steps at once", () => {
+    it("is accepted, because it is right, and the sheet says it was several steps", async () => {
+      const { user } = setup("4x + 3 = 2x + 11");
+      await write(user, "2x = 8");
+      expect(within(sheet()!).getByText("2x = 8")).toBeTruthy();
+      expect(document.querySelector(".history-label")?.textContent).toBe("Line 1 · several steps in one");
+      expect(document.querySelector(".notice-success")).toBeTruthy();
+      // It is not a mistake, and it still says that a test pays for each step.
+      expect(document.querySelector(".feedback-region")?.textContent).toContain("Right: several steps in one line");
+      expect(document.querySelector(".feedback-region")?.textContent).toContain("write each step so that each one can earn points");
+    });
+
+    it("can be the whole solution: x = 6 straight from 2x + 5 = 17 solves it, with no mistake counted", async () => {
+      const { user, onContinue } = setup("2x + 5 = 17");
+      await write(user, "x = 6");
+      expect(screen.getByRole("region", { name: "Final answer" })).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "Check by substituting" }));
+      await user.click(screen.getByRole("button", { name: /Next equation/ }));
+      expect(onContinue).toHaveBeenCalledWith({ steps: 0, mistakes: 0, hints: 0 });
+    });
+
+    it("is accepted when the step is not one of the usual ones, such as dividing by a decimal", async () => {
+      const { user } = setup("2x = 12");
+      await write(user, "x = 6");
+      expect(sheet()).toBeTruthy();
+      await user.click(screen.getByRole("button", { name: "Delete the last line" }));
+      await write(user, "4x = 24");
+      expect(within(sheet()!).getByText("4x = 24")).toBeTruthy();
+    });
+
+    it("is still wrong when it is not true, however many steps it is", async () => {
+      const { user } = setup("4x + 3 = 2x + 11");
+      await write(user, "2x = 9");
+      expect(screen.getByText("That is not equal to the line above")).toBeTruthy();
+      expect(sheet()).toBeNull();
+    });
+
+    it("is refused only by the task that asks for exactly one step", async () => {
+      const { user } = setup("2x + 5 = 17", "en", "write");
+      await write(user, "x = 6");
+      expect(screen.getByText("That is more than one step")).toBeTruthy();
+      expect(screen.getByText(/This task asks for just one step/)).toBeTruthy();
+      expect(sheet()).toBeNull();
+    });
+
+    it("is said in Finnish too", async () => {
+      const { user } = setup("4x + 3 = 2x + 11", "fi");
+      await write(user, "2x = 8", "fi");
+      expect(document.querySelector(".history-label")?.textContent).toBe("Rivi 1 · monta askelta yhdellä rivillä");
+      expect(document.querySelector(".feedback-region")?.textContent).toContain("Oikein: monta askelta yhdellä rivillä");
+    });
   });
 
   it("says what could not be read", async () => {

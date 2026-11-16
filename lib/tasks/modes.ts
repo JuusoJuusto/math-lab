@@ -13,7 +13,7 @@ import { int, pick } from "./sample";
 import { KIND_TOPICS, TOPIC_ORDER, difficultyOf } from "./support";
 import type { TaskKind, TaskSpec } from "./types";
 
-export type ModeId = "daily" | "quiz" | "solve" | "truefalse" | "step" | "mistake" | "equation" | "time" | "exam" | "test" | "mistakes";
+export type ModeId = "daily" | "quiz" | "solve" | "truefalse" | "step" | "mistake" | "equation" | "time" | "exam" | "test" | "koe" | "mistakes";
 
 /** Where a mode's title and description live: `modes` in lib/i18n/ui-*.ts. */
 export interface ModeInfo {
@@ -27,6 +27,11 @@ export interface ModeInfo {
   readonly seconds?: number;
   /** The share of tasks written by hand (kind `hand`), where the chosen topics allow it. The rest come from the other kinds in turn. */
   readonly handShare?: number;
+  /**
+   * A real exam: nothing is checked until the paper is handed in, every task has points, and the paper is graded.
+   * It is started from the exam page, and is not one of the ways to practise on the practice page.
+   */
+  readonly examConditions?: boolean;
 }
 
 export const MODES: readonly ModeInfo[] = [
@@ -104,6 +109,16 @@ export const MODES: readonly ModeInfo[] = [
     handShare: 0.8,
   },
   {
+    // The same tasks as the practice test, under the conditions of a real exam, with more of the points in whole equations.
+    id: "koe",
+    kinds: ["bank", "choose", "solve", "check", "step", "mistake", "equation", "hand"],
+    defaultCount: 12,
+    counts: [8, 12, 16],
+    topicFilter: true,
+    handShare: 0.67,
+    examConditions: true,
+  },
+  {
     id: "mistakes",
     kinds: [],
     defaultCount: 10,
@@ -165,7 +180,7 @@ export function buildSession(options: SessionOptions): TaskSpec[] {
   const specs: TaskSpec[] = [];
   const seen = new Set<string>();
   const usedBank = new Set<string>();
-  const climb = mode.id === "exam" || mode.id === "test";
+  const climb = mode.id === "exam" || mode.id === "test" || mode.id === "koe";
   const wanted = options.topic === "all" ? null : options.topic.split(",");
   let failures = 0;
   let slotFailures = 0;

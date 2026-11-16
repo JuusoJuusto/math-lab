@@ -69,7 +69,7 @@ describe("the next lesson, on the Learn page", () => {
     const every = ["basics", "one-step", "two-step", "both", "brackets", "fractions", "special", "proportion", "word", "hard-word", "challenge"];
     open("#/learn", { solverLevels: every });
     expect(banner().textContent).toContain("You have finished every lesson");
-    expect(within(banner() as HTMLElement).getByRole("link", { name: /Take a practice test/ }).getAttribute("href")).toBe("/en/test/");
+    expect(within(banner() as HTMLElement).getByRole("link", { name: /Open exam practice/ }).getAttribute("href")).toBe("/en/test/");
   });
 });
 
@@ -420,7 +420,7 @@ describe("the practice hub", () => {
 describe("the practice test", () => {
   it("lets the learner choose chapters and starts a test on exactly those topics", async () => {
     const { user } = open("#/test");
-    expect(screen.getByRole("heading", { level: 1, name: "Practice test" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Exam practice" })).toBeTruthy();
     const boxes = screen.getAllByRole("checkbox");
     expect(boxes).toHaveLength(9);
     // A new learner starts with the first two chapters chosen.
@@ -428,12 +428,12 @@ describe("the practice test", () => {
 
     await user.click(screen.getByRole("button", { name: "Clear" }));
     expect(screen.getByRole("alert").textContent).toContain("Choose at least one chapter");
-    expect((screen.getByRole("button", { name: /Start the test/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: /Start the practice test/ }) as HTMLButtonElement).disabled).toBe(true);
 
     await user.click(screen.getByRole("checkbox", { name: /Brackets in an equation/ }));
     await user.click(screen.getByRole("checkbox", { name: /Denominators in an equation/ }));
     await user.click(screen.getByRole("radio", { name: "10 tasks" }));
-    await user.click(screen.getByRole("button", { name: /Start the test/ }));
+    await user.click(screen.getByRole("button", { name: /Start the practice test/ }));
 
     expect(window.location.pathname).toBe("/en/practice/test/");
     expect(window.location.search).toContain("topic=brackets,fractions");
@@ -472,7 +472,7 @@ describe("the practice test", () => {
   it("is on the home page as its own section, and in the main navigation", () => {
     open("");
     expect(screen.getByRole("heading", { level: 2, name: "Practise for a test" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Take a practice test/ }).getAttribute("href")).toBe("/en/test/");
+    expect(screen.getByRole("link", { name: /Open exam practice/ }).getAttribute("href")).toBe("/en/test/");
   });
 });
 

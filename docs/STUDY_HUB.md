@@ -37,13 +37,15 @@ Only fixed labels and ids are sent: the lesson or practice name, a stable `ref`,
 | `started` | `practice-<mode>` | the practice name | | A practice session opens, once: `components/practice/PracticeSession.tsx` |
 | `progress` | `practice-<mode>` | the practice name | 25, 50, 75 | A session passes a quarter, half, three quarters (not for time attack, which has no fixed length) |
 | `score` | `practice-<mode>` | the practice name | correct answers / tasks | A session ends (time attack gives the number correct and no `max`) |
+| `started` | `practice-koe` | the exam's name | | A new exam opens, once (not when a kept exam is opened again after a reload): `components/practice/ExamSession.tsx` |
+| `score` | `practice-koe` | the exam's name | points / the most points | The exam is handed in, by the learner or by the clock. There is no `progress` report for an exam |
 | `level` | `xp-level` | `Level <n>` | the new level | The XP level goes up: `updateProgress` in `hooks/useProgress.ts` |
 
 ### What a student already has
 
 A student who arrives from Study Hub may have earned progress in this browser before. When the app opens for a visit that came from Study Hub, everything earned so far is reported once (`reportSnapshotOnce` in `src/studyHubSnapshot.ts`): every finished lesson and chapter, the overall number and the XP level, as if it had just been earned, under the same refs. It is sent once per browser tab (the next page of the visit does not repeat it), never for a visit without a token, and it is at most a few dozen events even for a student who has finished everything. Progress that is only loaded when the page opens is otherwise not reported as new.
 
-The same `ref` is used for the same activity every time, so Study Hub can combine the reports. "Completed" is sent only the first time a lesson is finished, not every time it is practised again. The `<mode>` is a practice mode id such as `solve`, `truefalse`, `exam` or `test`.
+The same `ref` is used for the same activity every time, so Study Hub can combine the reports. "Completed" is sent only the first time a lesson is finished, not every time it is practised again. The `<mode>` is a practice mode id such as `solve`, `truefalse`, `exam`, `test` or `koe`.
 
 `src/studyHubMilestones.ts` decides which of 25/50/75 a step passes, so a short session sends at most three `progress` events, and each exactly once.
 

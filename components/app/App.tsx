@@ -7,9 +7,11 @@ import { DEFAULT_LANG, type Lang } from "@/lib/lang";
 import { parseHash, parseLocation, toPath, type Route } from "@/lib/routes";
 import { readProgress } from "@/hooks/useProgress";
 import { reportSnapshotOnce } from "@/src/studyHubSnapshot";
+import { getMode } from "@/lib/tasks";
 import { initStudyHub } from "@/src/studyHubProgress";
 import { Footer } from "@/components/shell/Footer";
 import { Header } from "@/components/shell/Header";
+import { ExamSession } from "@/components/practice/ExamSession";
 import { PracticeSession } from "@/components/practice/PracticeSession";
 import { HomeScreen } from "@/components/screens/HomeScreen";
 import { LearnScreen } from "@/components/screens/LearnScreen";
@@ -36,7 +38,12 @@ function Screen({ route }: { route: Route }) {
     case "practice":
       return <PracticeHub modeId={route.mode} />;
     case "session":
-      return <PracticeSession key={toPath(route, DEFAULT_LANG)} route={route} />;
+      // An exam has its own way of working: nothing is checked until it is handed in.
+      return getMode(route.mode)?.examConditions ? (
+        <ExamSession key={toPath(route, DEFAULT_LANG)} route={route} />
+      ) : (
+        <PracticeSession key={toPath(route, DEFAULT_LANG)} route={route} />
+      );
     case "test":
       return <TestScreen />;
     case "progress":
